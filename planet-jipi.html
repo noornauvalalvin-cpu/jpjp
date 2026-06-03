@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Planet Jipi ✨</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#f2c14e;--gold-lt:#faeaa0;--gold-dk:#c08010;
+  --cream:#fef9ee;--ink:#1a1208;
+  --ui:#08061888;--ui-b:rgba(242,193,78,.18);
+  --ui-t:#ecdba0;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:#080616}
+#c{display:block;position:fixed;inset:0}
+
+/* ══ INTRO ══════════════════════════════ */
+#intro{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 90% 70% at 50% 56%,#1a1048 0%,#080616 100%);
+}
+.sf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.st{position:absolute;border-radius:50%;background:#fff;
+  animation:twinkle var(--d,3s) var(--del,0s) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.12;transform:scale(.7)}100%{opacity:.9;transform:scale(1.3)}}
+.i-planet{
+  width:176px;height:176px;border-radius:50%;
+  background:radial-gradient(circle at 36% 34%,#9a7cff 0%,#4030c0 45%,#180c60 100%);
+  box-shadow:0 0 50px rgba(100,70,255,.3),0 0 100px rgba(60,30,160,.15),
+    inset -24px -16px 0 rgba(0,0,0,.22),inset 0 0 40px rgba(255,255,255,.06);
+  margin-bottom:38px;position:relative;animation:flt 4.5s ease-in-out infinite;
+}
+.i-planet::after{
+  content:'';position:absolute;top:50%;left:-20px;right:-20px;height:20px;
+  border-radius:50%;border:2.5px solid rgba(242,193,78,.45);
+  transform:translateY(-50%) rotateX(72deg);
+  box-shadow:0 0 16px rgba(242,193,78,.25);
+}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.i-glow{
+  position:absolute;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(80,50,220,.18),transparent 68%);
+  top:50%;left:50%;transform:translate(-50%,-54%);pointer-events:none;
+}
+#intro h1{
+  font-family:'DM Serif Display',serif;font-size:clamp(42px,7vw,70px);
+  color:var(--gold-lt);letter-spacing:-.5px;margin-bottom:7px;
+  text-shadow:0 0 48px rgba(242,193,78,.35);line-height:1;
+}
+#intro .tag{
+  font-size:11px;color:rgba(236,219,160,.45);letter-spacing:3.5px;
+  text-transform:uppercase;margin-bottom:54px;font-weight:300;
+}
+#sBtn{
+  background:transparent;border:1.5px solid rgba(242,193,78,.7);
+  color:var(--gold-lt);padding:13px 52px;font-size:13px;
+  font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;border-radius:50px;
+  transition:all .22s;position:relative;
+}
+#sBtn:hover{border-color:#fff;color:#fff;transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(242,193,78,.15)}
+#sBtn:active{transform:scale(.97)}
+.i-foot{position:absolute;bottom:26px;font-size:10px;
+  color:rgba(236,219,160,.2);letter-spacing:2px;text-transform:uppercase;}
+
+/* ══ HUD ════════════════════════════════ */
+#hud{position:fixed;bottom:0;left:0;right:0;z-index:50;display:none;
+  padding-bottom:28px;pointer-events:none;}
+#dlg{
+  margin:0 auto;width:min(600px,88vw);
+  background:rgba(8,6,24,.85);border:1px solid var(--ui-b);
+  border-radius:18px;padding:22px 28px 18px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  display:none;pointer-events:all;cursor:pointer;
+  box-shadow:0 4px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+}
+#dlgSpk{font-size:10px;font-weight:600;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+#dlgTxt{font-size:15px;color:var(--cream);line-height:1.78;min-height:44px}
+#dlgNxt{display:flex;align-items:center;justify-content:flex-end;gap:5px;
+  font-size:10px;color:rgba(236,219,160,.3);margin-top:8px;
+  letter-spacing:1px;text-transform:uppercase;animation:bp 1.4s infinite}
+@keyframes bp{0%,100%{opacity:.3}55%{opacity:.85}}
+
+/* ══ E-PROMPT ═══════════════════════════ */
+#epr{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,88px);
+  background:rgba(8,6,24,.82);border:1px solid var(--ui-b);
+  border-radius:10px;padding:7px 20px;color:var(--gold);
+  font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;
+  display:none;pointer-events:none;z-index:30;backdrop-filter:blur(12px);
+}
+
+/* ══ CONTROLS HINT ══════════════════════ */
+#ctrls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  color:rgba(236,219,160,.22);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;z-index:20;pointer-events:none;display:none;}
+
+/* ══ ACHIEVEMENT TOAST ══════════════════ */
+#toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-120%);
+  background:rgba(8,6,24,.9);border:1px solid var(--ui-b);
+  border-radius:16px;padding:14px 30px;z-index:300;
+  backdrop-filter:blur(18px);text-align:center;min-width:290px;max-width:88vw;
+  transition:transform .5s cubic-bezier(.16,1,.3,1);pointer-events:none;
+  box-shadow:0 8px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);
+}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.t-lbl{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:5px;}
+.t-msg{font-size:13px;color:var(--cream);font-weight:400;line-height:1.5}
+
+/* ══ MINI-GAME MODAL ════════════════════ */
+#mgW{position:fixed;inset:0;z-index:200;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(4,3,12,.72);backdrop-filter:blur(8px);}
+#mgB{background:#0c0b1e;border:1px solid var(--ui-b);border-radius:22px;
+  padding:28px;width:min(520px,94vw);max-height:88vh;overflow-y:auto;
+  box-shadow:0 16px 64px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.05);}
+#mgTit{font-family:'DM Serif Display',serif;font-size:20px;
+  color:var(--gold-lt);text-align:center;margin-bottom:20px;}
+.mgBtn{width:100%;background:#14132a;border:1px solid rgba(255,255,255,.07);
+  color:rgba(236,219,160,.8);border-radius:12px;padding:12px 16px;
+  text-align:left;font-size:13px;cursor:pointer;margin-bottom:8px;
+  transition:all .15s;font-family:'DM Sans',sans-serif;}
+.mgBtn:hover{background:#1e1c40;border-color:rgba(242,193,78,.3);color:var(--gold-lt)}
+.mgX{background:transparent;border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.35);padding:8px 24px;border-radius:8px;
+  cursor:pointer;display:block;margin:14px auto 0;font-size:11px;
+  font-family:'DM Sans',sans-serif;letter-spacing:1px;text-transform:uppercase;
+  transition:all .15s;}
+.mgX:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.65)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="intro">
+  <div class="sf" id="sf"></div>
+  <div class="i-glow"></div>
+  <div class="i-planet"></div>
+  <h1>Planet Jipi</h1>
+  <p class="tag">sebuah dunia kecil untukmu</p>
+  <button id="sBtn" onclick="startGame()">Mulai Petualangan</button>
+  <p class="i-foot">WASD / Arrow Keys &nbsp;·&nbsp; E untuk interaksi</p>
+</div>
+
+<div id="hud">
+  <div id="dlg">
+    <div id="dlgSpk"></div>
+    <div id="dlgTxt"></div>
+    <div id="dlgNxt">Lanjut ▸</div>
+  </div>
+</div>
+
+<div id="epr"></div>
+<div id="ctrls">WASD — Jalan &nbsp;·&nbsp; E — Interaksi</div>
+
+<div id="toast"><div class="t-lbl">✦ Pencapaian</div><div class="t-msg" id="tMsg"></div></div>
+
+<div id="mgW"><div id="mgB">
+  <div id="mgTit"></div>
+  <div id="mgCon"></div>
+</div></div>
+
+<script>
+/* ════════════════════════════════════════
+   INTRO STARS
+════════════════════════════════════════ */
+const sfEl = document.getElementById('sf')
+for (let i = 0; i < 160; i++) {
+  const s = document.createElement('div'); s.className = 'st'
+  const sz = 0.5 + Math.random() * 2.2
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--del:${Math.random()*4}s`
+  sfEl.appendChild(s)
+}
+
+/* ════════════════════════════════════════
+   THREE.JS
+════════════════════════════════════════ */
+const canvas = document.getElementById('c')
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+renderer.setSize(innerWidth, innerHeight)
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.1
+renderer.outputEncoding = THREE.sRGBEncoding
+
+const scene = new THREE.Scene()
+scene.background = new THREE.Color(0x080616)
+scene.fog = new THREE.FogExp2(0x100828, 0.012)
+
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 280)
+camera.position.set(0, 18, 18)
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(innerWidth, innerHeight)
+})
+
+/* ════════════════════════════════════════
+   LIGHTING
+════════════════════════════════════════ */
+scene.add(new THREE.AmbientLight(0xc8b4ff, 0.55))
+
+const sun = new THREE.DirectionalLight(0xfff3cc, 2.3)
+sun.position.set(14, 30, 12)
+sun.castShadow = true
+sun.shadow.camera.left = sun.shadow.camera.bottom = -24
+sun.shadow.camera.right = sun.shadow.camera.top = 24
+sun.shadow.mapSize.set(2048, 2048)
+sun.shadow.bias = -0.0004
+sun.shadow.radius = 2.5
+scene.add(sun)
+
+const fill = new THREE.DirectionalLight(0x7050ff, 0.42)
+fill.position.set(-12, 12, -8)
+scene.add(fill)
+
+const rim = new THREE.DirectionalLight(0xffcc66, 0.28)
+rim.position.set(0, 4, 22)
+scene.add(rim)
+
+/* ════════════════════════════════════════
+   3D STARS
+════════════════════════════════════════ */
+;(function() {
+  const pos = []
+  for (let i = 0; i < 1400; i++) {
+    const r = 75 + Math.random() * 65
+    const t = Math.random() * Math.PI * 2
+    const p = Math.random() * Math.PI
+    pos.push(r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t))
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  window.starField = new THREE.Points(g, new THREE.PointsMaterial({
+    color: 0xffffff, size: 0.11, sizeAttenuation: true, transparent: true, opacity: 0.82
+  }))
+  scene.add(window.starField)
+})()
+
+/* ════════════════════════════════════════
+   MATERIALS
+════════════════════════════════════════ */
+const M = (c, r = 0.85, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m })
+
+const MAT = {
+  grass: M(0x5abb4a), grassB: M(0x68cc5c), grassC: M(0x4caa40), grassD: M(0x3d9632),
+  dirt: M(0x9c7040), dirtD: M(0x7a5530), dirtRim: M(0x6a4828),
+  trunk: M(0x7a5030), leaf: M(0x3c9e38, 0.9), leaf2: M(0x48b044, 0.9),
+  skin: M(0xf4c09a), hair: M(0x3c1e06),
+  shirtJ: M(0xf29bb8), shirtA: M(0x7ab4f0), shirtN: M(0xffa060),
+  hairA: M(0x2a1000),
+  pants: M(0x5a7dcc), shoe: M(0x3a2a1a),
+  eye: M(0x120600), nose: M(0xe8a890), white: M(0xffffff),
+  chk: new THREE.MeshStandardMaterial({ color: 0xffaaaa, roughness: 0.9, transparent: true, opacity: 0.45 }),
+  flower: [M(0xff8fa0), M(0xffcc55), M(0xa8e6cf), M(0xffb3de), M(0xc9b1ff), M(0xff9955)],
+  flowerC: M(0xffe055), stem: M(0x5a8c28),
+  path: M(0xb09060, 0.95), water: new THREE.MeshStandardMaterial({ color: 0x4488ff, roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.72 }),
+  rock: M(0x888070), rockD: M(0x706860),
+  mushA: M(0xee4444), mushB: M(0xfaf8f8), mushStem: M(0xf0e0c0),
+  fence: M(0xd4a870, 0.85),
+}
+
+/* ════════════════════════════════════════
+   WORLD
+════════════════════════════════════════ */
+function buildWorld() {
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 0.6, 52), MAT.grass)
+  disc.receiveShadow = true; scene.add(disc)
+
+  const tileMats = [MAT.grass, MAT.grassB, MAT.grassC, MAT.grassD]
+  for (let x = -13; x <= 13; x += 1.35) {
+    for (let z = -13; z <= 13; z += 1.35) {
+      if (x * x + z * z > 172) continue
+      if (Math.random() < 0.28) {
+        const tm = tileMats[Math.floor(Math.random() * tileMats.length)]
+        const tile = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.06, 1.25), tm)
+        tile.position.set(x + (Math.random() - 0.5) * 0.2, 0.33, z + (Math.random() - 0.5) * 0.2)
+        tile.receiveShadow = true; scene.add(tile)
+      }
+    }
+  }
+
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(13, 28, 16, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58),
+    MAT.dirt)
+  body.position.y = -1; scene.add(body)
+
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(13.95, 13, 0.3, 52), MAT.dirtD)
+  rim.position.y = -0.44; scene.add(rim)
+
+  const rimB = new THREE.Mesh(new THREE.CylinderGeometry(13, 12, 0.18, 52), MAT.dirtRim)
+  rimB.position.y = -0.72; scene.add(rimB)
+
+  const rockPositions = [[7.2, 4.2], [-8.1, 1.2], [3, -9.2], [9.2, -2.8], [-4.2, 8.1], [-9.3, -5.8], [6, -7.2], [-5, -8], [8, 6.5]]
+  for (const [rx, rz] of rockPositions) {
+    const rs = 0.22 + Math.random() * 0.32
+    const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 0), Math.random() > 0.5 ? MAT.rock : MAT.rockD)
+    r1.position.set(rx, rs * 0.5 + 0.28, rz)
+    r1.rotation.set(Math.random() * 2, Math.random() * 2, Math.random() * 2)
+    r1.castShadow = true; scene.add(r1)
+  }
+}
+
+function makeChar(shirtMat, hairMat) {
+  const g = new THREE.Group()
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), MAT.skin)
+  head.position.y = 1.22; head.castShadow = true; g.add(head)
+
+  const hc = new THREE.Mesh(
+    new THREE.SphereGeometry(0.445, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat)
+  hc.position.y = 1.22; hc.rotation.x = -0.1; g.add(hc)
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.5, 0.3), shirtMat)
+  body.position.y = 0.68; body.castShadow = true; g.add(body)
+
+  const mkArm = side => {
+    const piv = new THREE.Group(); piv.position.set(side * 0.3, 0.88, 0)
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.36, 6), shirtMat)
+    arm.position.y = -0.18; piv.add(arm)
+    g.add(piv); return piv
+  }
+  const armL = mkArm(-1), armR = mkArm(1)
+
+  const mkLeg = side => {
+    const piv = new THREE.Group(); piv.position.set(side * 0.12, 0.42, 0)
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.08, 0.38, 6), MAT.pants)
+    leg.position.y = -0.19; piv.add(leg)
+    g.add(piv); return piv
+  }
+  const legL = mkLeg(-1), legR = mkLeg(1)
+
+  scene.add(g)
+  return { mesh: g, armL, armR, legL, legR, head, walkT: 0, baseY: 0.28 }
+}
+
+function animChar(rig, moving, dt) {
+  if (moving) {
+    rig.walkT += dt * 6.5
+    const s = Math.sin(rig.walkT) * 0.36
+    rig.armL.rotation.x = s; rig.armR.rotation.x = -s
+    rig.legL.rotation.x = -s * 0.5; rig.legR.rotation.x = s * 0.5
+    rig.mesh.position.y = rig.baseY + Math.abs(Math.sin(rig.walkT)) * 0.04
+  } else {
+    rig.armL.rotation.x *= 0.78; rig.armR.rotation.x *= 0.78
+    rig.legL.rotation.x *= 0.78; rig.legR.rotation.x *= 0.78
+    rig.mesh.position.y = rig.baseY
+  }
+}
+
+/* ════════════════════════════════════════
+   DIALOG SYSTEM
+════════════════════════════════════════ */
+let dlgLines = [], dlgIdx = 0, dlgCB = null, dlgActive = false
+let typeTimer = null, typeFull = '', typeDone = false
+
+function showDlg(spk, lines, cb) {
+  dlgLines = lines; dlgIdx = 0; dlgCB = cb || null; dlgActive = true
+  document.getElementById('hud').style.display = 'block'
+  document.getElementById('dlg').style.display = 'block'
+  document.getElementById('dlgSpk').textContent = spk
+  typeText(lines[0])
+}
+
+function typeText(txt) {
+  typeFull = txt; typeDone = false
+  document.getElementById('dlgTxt').textContent = ''
+  if (typeTimer) clearInterval(typeTimer)
+  let i = 0
+  typeTimer = setInterval(() => {
+    document.getElementById('dlgTxt').textContent += txt[i]; i++
+    if (i >= txt.length) { clearInterval(typeTimer); typeDone = true }
+  }, 22)
+}
+
+function advDlg() {
+  if (!typeDone) { clearInterval(typeTimer); typeDone = true; document.getElementById('dlgTxt').textContent = typeFull; return }
+  dlgIdx++
+  if (dlgIdx < dlgLines.length) typeText(dlgLines[dlgIdx])
+  else {
+    dlgActive = false
+    document.getElementById('dlg').style.display = 'none'
+    if (dlgCB) dlgCB()
+  }
+}
+
+document.getElementById('dlg').addEventListener('click', advDlg)
+document.addEventListener('keydown', e => {
+  if (dlgActive && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) advDlg()
+})
+
+/* ════════════════════════════════════════
+   ACHIEVEMENT
+════════════════════════════════════════ */
+function showAch(msg) {
+  document.getElementById('tMsg').textContent = msg
+  const t = document.getElementById('toast'); t.classList.add('on')
+  setTimeout(() => t.classList.remove('on'), 4200)
+}
+
+/* ════════════════════════════════════════
+   MINI-GAMES
+════════════════════════════════════════ */
+let mgOpen = false
+
+function openMG(game, label) {
+  mgOpen = true
+  document.getElementById('mgW').style.display = 'flex'
+  document.getElementById('mgTit').textContent = label
+  const el = document.getElementById('mgCon')
+  if (game === 'showman') buildShowman(el)
+  else if (game === 'news') buildNews(el)
+  else if (game === 'fruit') buildFruit(el)
+}
+
+function closeMG(won, ach) {
+  document.getElementById('mgW').style.display = 'none'
+  mgOpen = false
+  if (won && ach) setTimeout(() => showAch(ach), 400)
+}
+
+/* Simon Says */
+function buildShowman(el) {
+  const cols = [0xff6b9d, 0xffd93d, 0x5bc8ff, 0x7ddf60]
+  const lbls = ['♦ Pink', '♣ Kuning', '♠ Biru', '♥ Hijau']
+  const hex = h => '#' + h.toString(16).padStart(6, '0')
+  let seq = [], inp = [], lvl = 1, ph = 'watch'
+  el.innerHTML = `
+    <div style="color:#999;font-size:13px;text-align:center;margin-bottom:14px">
+      Ikuti urutan cahaya! &nbsp;Level <span id="sl" style="color:#f2c14e;font-weight:600">1</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      ${cols.map((c, i) => `<button id="sb${i}" onclick="sgp(${i})"
+        style="height:80px;border-radius:14px;border:1.5px solid ${hex(c)};
+        background:${hex(c)}1a;color:${hex(c)};font-size:14px;font-weight:600;
+        cursor:pointer;transition:all .14s;font-family:'DM Sans',sans-serif">${lbls[i]}</button>`).join('')}
+    </div>
+    <div id="smsg" style="color:#f2c14e;text-align:center;font-size:13px;min-height:20px"></div>
+    <button class="mgX" onclick="closeMG(false)">Tutup</button>`
+
+  window.sgp = idx => {
+    if (ph !== 'input') return; flash(idx); inp.push(idx)
+    if (inp[inp.length - 1] !== seq[inp.length - 1]) {
+      document.getElementById('smsg').textContent = 'Salah~ Coba lagi!'
+      setTimeout(startLvl, 1200); return
+    }
+    if (inp.length === seq.length) {
+      lvl++
+      if (lvl > 5) {
+        document.getElementById('smsg').textContent = 'Perfect! Kamu keren banget! ✨'
+        setTimeout(() => closeMG(true, 'Bintang Showman — semua urutan hafal!'), 1500); return
+      }
+      document.getElementById('smsg').textContent = `Benar! Level ${lvl} ~`
+      setTimeout(startLvl, 1000)
+    }
+  }
+  function flash(idx) {
+    const b = document.getElementById(`sb${idx}`), c = hex(cols[idx])
+    b.style.background = c; b.style.boxShadow = `0 0 22px ${c}88`
+    setTimeout(() => { b.style.background = c + '1a'; b.style.boxShadow = 'none' }, 300)
+  }
+  function startLvl() {
+    inp = []; ph = 'watch'; document.getElementById('sl').textContent = lvl
+    document.getElementById('smsg').textContent = 'Perhatikan...'
+    seq.push(Math.floor(Math.random() * 4)); let i = 0
+    const iv = setInterval(() => {
+      flash(seq[i]); i++
+      if (i >= seq.length) { clearInterval(iv); setTimeout(() => { ph = 'input'; document.getElementById('smsg').textContent = 'Giliranmu!' }, 700) }
+    }, 820)
+  }
+  setTimeout(startLvl, 400)
+}
+
+/* Balaka Raksa Quiz */
+function buildNews(el) {
+  const qs = [
+    { q: 'Apa nama board game edukatif karya tim UNESA ini?', o: ['Balaka Raksa', 'Kota Pintar', 'Edu Kingdom', 'Jaga Anak'], a: 0 },
+    { q: 'Dibuat oleh mahasiswa dari fakultas apa di UNESA?', o: ['FIP', 'FT', 'FISIP', 'FBS'], a: 3 },
+    { q: 'PIMNAS ke-38 diadakan di universitas mana?', o: ['UI', 'ITB', 'Unhas Makassar', 'UGM'], a: 2 },
+    { q: 'Siapa ketua tim Balaka Raksa?', o: ['Roudlotuz Zahro', 'Putri Wulan Septiani', 'Syafa Nameyra', 'Faqih Fahmi'], a: 1 },
+    { q: 'Balaka Raksa berfokus melindungi hak siapa?', o: ['Hewan liar', 'Anak jalanan', 'Nelayan', 'Petani'], a: 1 },
+  ]
+  let cur = 0, score = 0
+  function render() {
+    if (cur >= qs.length) {
+      el.innerHTML = `<div style="text-align:center;padding:8px">
+        <div style="font-size:16px;font-weight:500;color:#f2c14e;margin-bottom:6px">Skor: ${score} / ${qs.length}</div>
+        <div style="font-size:13px;color:#aaa;margin-bottom:18px">${score >= 4 ? 'Kamu tau banget tentang ini! Bangga~ 💛' : 'Bagus sudah mencoba!'}</div>
+        <button onclick="closeMG(true,'Selesai Quiz!')"
+          style="background:linear-gradient(135deg,#f2c14e,#d89a10);color:#1a0e00;border:none;
+          border-radius:12px;padding:13px 32px;font-size:14px;font-weight:600;cursor:pointer;
+          font-family:'DM Sans',sans-serif;letter-spacing:.5px">✨ Lanjut</button></div>`; return
+    }
+    const q = qs[cur]
+    el.innerHTML = `<div style="color:#555;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">
+        Soal ${cur + 1} / ${qs.length}</div>
+      <div style="color:#ecdba0;font-size:14px;margin-bottom:14px;line-height:1.65">${q.q}</div>
+      <div>${q.o.map((o, i) => `<button class="mgBtn" onclick="npa(${i})">${o}</button>`).join('')}</div>
+      <button class="mgX" onclick="closeMG(false)">Tutup</button>`
+    window.npa = i => {
+      const bs = el.querySelectorAll('.mgBtn')
+      bs[i].style.background = i === q.a ? '#0e3020' : '#2e0e0e'
+      bs[i].style.borderColor = i === q.a ? '#3acc7a' : '#cc3a3a'
+      if (i !== q.a) { bs[q.a].style.background = '#0e3020'; bs[q.a].style.borderColor = '#3acc7a' }
+      else score++
+      setTimeout(() => { cur++; render() }, 850)
+    }
+  }
+  render()
+}
+
+/* Fruit Catch */
+function buildFruit(el) {
+  el.innerHTML = `<canvas id="fc" width="460" height="282"
+    style="border-radius:14px;background:#091409;display:block;margin:0 auto;
+    box-shadow:0 0 0 1px rgba(255,255,255,.06)"></canvas>
+    <div style="text-align:center;margin:10px 0 4px;color:#555;font-size:10px;letter-spacing:1.5px;text-transform:uppercase">
+      ← → Gerak &nbsp;·&nbsp; Tangkap buah, hindari 💣</div>
+    <button class="mgX" onclick="closeMG(false)">Tutup</button>`
+  const fc = document.getElementById('fc'), fx = fc.getContext('2d')
+  const FW = 460, FH = 282
+  let bx = FW / 2, sc = 0, lives = 3, over = false, won = false, ft = 0, items = []
+  const fkeys = {}, emj = ['🍓', '🍊', '🍋', '🍇', '🍑', '🫐']
+  const fkd = e => fkeys[e.key] = true, fku = e => fkeys[e.key] = false
+  document.addEventListener('keydown', fkd); document.addEventListener('keyup', fku)
+
+  function fl() {
+    if (!mgOpen) { document.removeEventListener('keydown', fkd); document.removeEventListener('keyup', fku); return }
+    fx.clearRect(0, 0, FW, FH)
+    fx.fillStyle = '#091409'; fx.fillRect(0, 0, FW, FH)
+
+    if (!over) {
+      if ((fkeys['ArrowLeft'] || fkeys['a'] || fkeys['A']) && bx > 34) bx -= 5
+      if ((fkeys['ArrowRight'] || fkeys['d'] || fkeys['D']) && bx < FW - 34) bx += 5
+      ft++
+      if (ft % Math.max(28 - Math.floor(sc / 2), 12) === 0)
+        items.push({ x: 22 + Math.random() * (FW - 44), y: -18, vy: 1.8 + Math.random() * 2 + sc * 0.018, bomb: Math.random() < 0.22, e: Math.random() < 0.22 ? '💣' : emj[Math.floor(Math.random() * emj.length)] })
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i]; it.y += it.vy
+        if (Math.abs(it.x - bx) < 34 && Math.abs(it.y - (FH - 32)) < 22) {
+          if (it.bomb) { lives--; if (!lives) { over = true; won = false } }
+          else { sc++; if (sc >= 20) { over = true; won = true } }
+          items.splice(i, 1)
+        } else if (it.y > FH + 20) { if (!it.bomb) { lives--; if (!lives) { over = true; won = false } } items.splice(i, 1) }
+      }
+    }
+
+    fx.font = '22px serif'; items.forEach(it => fx.fillText(it.e, it.x - 11, it.y + 9))
+
+    fx.fillStyle = 'rgba(0,0,0,.55)'; fx.fillRect(0, 0, FW, 30)
+    fx.fillStyle = '#f2c14e'; fx.font = 'bold 13px "DM Sans",sans-serif'
+    fx.fillText(`🍓 ${sc} / 20`, 12, 20)
+    fx.fillStyle = '#ff8888'; fx.fillText('♥'.repeat(Math.max(0, lives)), FW - 72, 20)
+
+    if (over) {
+      fx.fillStyle = 'rgba(0,0,0,.76)'; fx.fillRect(0, 0, FW, FH)
+      fx.fillStyle = won ? '#f2c14e' : '#ff7070'; fx.font = 'bold 21px "DM Serif Display",serif'
+      fx.textAlign = 'center'
+      fx.fillText(won ? 'Yeay! Kamu menang!' : 'Coba lagi ya~', FW / 2, FH / 2 - 8)
+      fx.fillStyle = 'rgba(255,255,255,.55)'; fx.font = '13px "DM Sans",sans-serif'
+      fx.fillText(`Skor: ${sc}`, FW / 2, FH / 2 + 16); fx.textAlign = 'left'
+      if (won) setTimeout(() => closeMG(true, 'Fruit Master — tangkapan top banget!'), 900)
+      return
+    }
+    requestAnimationFrame(fl)
+  }
+  fl()
+}
+
+/* ════════════════════════════════════════
+   GAME STATE
+════════════════════════════════════════ */
+let running = false, phase = 'idle'
+let jipi, aping, cats = [], portals = [], ambNPCs = []
+let apingVisible = false, apingMet = false, apingTimer = 0
+let playerMoving = false
+
+const KEYS = {}
+document.addEventListener('keydown', e => {
+  KEYS[e.code] = true
+  if (!dlgActive && !mgOpen && e.code === 'KeyE') tryInteract()
+})
+document.addEventListener('keyup', e => KEYS[e.code] = false)
+canvas.addEventListener('click', () => { if (!dlgActive && !mgOpen) tryInteract() })
+
+/* ════════════════════════════════════════
+   MOVEMENT
+════════════════════════════════════════ */
+const FWD = new THREE.Vector3(-1, 0, -1).normalize()
+const RGT = new THREE.Vector3(1, 0, -1).normalize()
+
+function updatePlayer(dt) {
+  if (dlgActive || mgOpen) return
+  let dx = 0, dz = 0
+  if (KEYS['KeyW'] || KEYS['ArrowUp'])    { dx += FWD.x; dz += FWD.z }
+  if (KEYS['KeyS'] || KEYS['ArrowDown'])  { dx -= FWD.x; dz -= FWD.z }
+  if (KEYS['KeyA'] || KEYS['ArrowLeft'])  { dx -= RGT.x; dz -= RGT.z }
+  if (KEYS['KeyD'] || KEYS['ArrowRight']) { dx += RGT.x; dz += RGT.z }
+  if (dx || dz) {
+    const len = Math.sqrt(dx * dx + dz * dz), spd = 3.4 * dt
+    jipi.mesh.position.x += (dx / len) * spd
+    jipi.mesh.position.z += (dz / len) * spd
+    jipi.mesh.rotation.y = Math.atan2(dx / len, dz / len)
+    playerMoving = true
+    const r = Math.sqrt(jipi.mesh.position.x ** 2 + jipi.mesh.position.z ** 2)
+    if (r > 12.4) {
+      const a = Math.atan2(jipi.mesh.position.z, jipi.mesh.position.x)
+      jipi.mesh.position.x = Math.cos(a) * 12.4
+      jipi.mesh.position.z = Math.sin(a) * 12.4
+    }
+  } else playerMoving = false
+}
+
+/* ════════════════════════════════════════
+   INTERACT
+════════════════════════════════════════ */
+function tryInteract() {
+  if (dlgActive || mgOpen || !running) return
+  const px = jipi.mesh.position.x, pz = jipi.mesh.position.z
+}
+
+/* ════════════════════════════════════════
+   CAMERA FOLLOW
+════════════════════════════════════════ */
+const camT = new THREE.Vector3(0, 18, 18)
+const lookT = new THREE.Vector3()
+function updateCamera() {
+  const tp = jipi.mesh.position
+  camT.x += (tp.x - camT.x) * 0.07
+  camT.z += (tp.z + 18 - camT.z) * 0.07
+  camera.position.set(camT.x, 18, camT.z)
+  lookT.set(tp.x, 0.4, tp.z)
+  camera.lookAt(lookT)
+}
+
+/* ════════════════════════════════════════
+   MAIN LOOP & START GAME
+════════════════════════════════════════ */
+let lastT = 0
+function loop(t) {
+  const dt = Math.min((t - lastT) / 1000, 0.05); lastT = t
+  if (!running) { renderer.render(scene, camera); requestAnimationFrame(loop); return }
+
+  updatePlayer(dt)
+  animChar(jipi, playerMoving, dt)
+  updateCamera()
+
+  requestAnimationFrame(loop)
+}
+
+function startGame() {
+  document.getElementById('intro').style.display = 'none'
+  document.getElementById('ctrls').style.display = 'block'
+  
+  running = true
+  phase = 'explore'
+  
+  buildWorld()
+  jipi = makeChar(MAT.shirtA, MAT.hairA)
+  
+  showDlg('Narrator', [
+    'Selamat datang di Planet Jipi ✨',
+    'Ini adalah dunia kecil yang dibuat khusus untuk kamu...',
+    'Jelajahi dunia ini dan temukan apa yang menunggu!',
+    'Gunakan WASD untuk bergerak, E untuk berinteraksi~'
+  ])
+  
+  requestAnimationFrame(loop)
+}
+</script>
+</body>
+</html>
